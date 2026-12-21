@@ -1,0 +1,65 @@
+
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import * as Yup from 'yup';
+import authConfig from './../../config/auth.js'
+import User from '../models/User.js';
+
+
+
+
+class SessionController{
+    async store(request, response) {
+
+    const schema = Yup.object({
+        email: Yup.string().email().required(),
+        password: Yup.string().min(6).required(),
+    });
+
+  const isValid = await schema.isValid(request.body, {strict: true});
+
+const emailOrPasswordIncorrect = () =>{
+
+     response
+    .status(400)
+    .json({error:'E-mail or password incorrect'});
+}
+
+  if (!isValid ) {
+ return emailOrPasswordIncorrect();
+  }
+
+   const { email, password } = request.body;
+   const exestingUser = await User.findOne({
+        where:{
+            email
+        },
+    });
+
+    if (!exestingUser) {
+       emailOrPasswordIncorrect();
+    }
+
+    const isPasswordCorrect = await bcrypt.compare(password,
+         exestingUser.password_hash,)
+
+          if (!isPasswordCorrect) {
+       emailOrPasswordIncorrect();
+    }
+
+const token = jwt.sign({id: exestingUser.id, 
+    admin: exestingUser.admin, name: exestingUser.name}, authConfig.secret, {
+    expiresIn: authConfig.expiresIn,
+});
+
+        return response.status(200).json({
+            id: exestingUser.id,
+            name: exestingUser.name,
+            email: exestingUser.email,
+            admin: exestingUser.admin,
+            token,
+        });
+    }
+}
+
+export default new SessionController();
