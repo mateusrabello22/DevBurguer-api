@@ -2,8 +2,9 @@
   "name": "devburguer-api",
   "version": "1.0.0",
   "description": "",
-  "main": "node src/server.js",
+  "main": "src/server.js",
   "scripts": {
+    "start": "node src/server.js",
     "dev": "node --watch src/server.js"
   },
   "keywords": [],
